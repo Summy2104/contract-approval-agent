@@ -1,0 +1,77 @@
+# =============================================================================
+# Contract Approval Agent v2 - .gitignore
+# Designed for a 100% sanitized, GitHub-ready repository.
+# =============================================================================
+
+# --- Raw staging / legacy imports (NEVER commit unsanitized artifacts) ---
+draftable-tool/
+import_draftable/
+
+# --- Secrets & local environment ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# --- Local SQLite databases & WAL sidecars ---
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+
+# --- Runtime outputs & private data ---
+outputs/
+data/raw/
+data/private/
+tmp/
+*.log
+
+# --- Python build, cache & virtual environments ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+.venv/
+venv/
+ENV/
+env/
+
+# --- Testing, typing & linting caches ---
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+
+# --- IDE & OS artifacts ---
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
