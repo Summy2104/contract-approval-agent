@@ -1,6 +1,6 @@
 # ADR-002: Code-First 混合编排器与受控服务端/MCP 信任边界
 
-- **状态**：Proposed (Planned for v0.2)
+- **状态**：Accepted (Implemented in v0.2)
 - **日期**：2026-12-28
 - **关联模块**：`src/contract_agent/orchestrator/`, `src/contract_agent/gateway/`, `src/contract_agent/ports/`, `src/contract_agent/diff/`
 
