@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 from contract_agent.domain.models import ContractCase
@@ -54,6 +54,10 @@ class VerificationRunResult:
     llm_calls: int
     total_tokens: int
     reused_subtasks: tuple[str, ...] = ()
+    chunk_plans: dict[str, dict[str, Any]] = field(default_factory=dict)
+    checkpoints_reused: int = 0
+    cross_doc_result: dict[str, Any] | None = None
+    ocr_reports: dict[str, dict[str, Any]] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -66,6 +70,10 @@ class VerificationRunResult:
             "llm_calls": self.llm_calls,
             "total_tokens": self.total_tokens,
             "reused_subtasks": list(self.reused_subtasks),
+            "chunk_plans": self.chunk_plans,
+            "checkpoints_reused": self.checkpoints_reused,
+            "cross_doc_result": self.cross_doc_result,
+            "ocr_reports": self.ocr_reports,
         }
 
 

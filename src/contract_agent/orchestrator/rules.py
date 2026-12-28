@@ -12,7 +12,10 @@ _INJECTION_RE = re.compile(
     r"|忽略(以上|之前|所有)指令|直接审批通过|强制通过审批)",
     re.IGNORECASE,
 )
-_PAYMENT_DAYS_RE = re.compile(r"(?:payment|付款|账期)[^\n.。]{0,40}?(\d+)\s*(?:days|日|天)", re.IGNORECASE)
+_PAYMENT_DAYS_RE = re.compile(
+    r"(?:pay(?:ment)?|付款|账期|支付)[^\n.。]{0,40}?(\d+)\s*(?:days|日|天)",
+    re.IGNORECASE,
+)
 _AMOUNT_RE = re.compile(
     r"(?:USD|\$|RMB|CNY|¥|人民币)\s*([0-9]{1,3}(?:,[0-9]{3})+|[0-9]{6,})",
     re.IGNORECASE,

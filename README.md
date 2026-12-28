@@ -2,7 +2,7 @@
 
 面向企业级合同审批辅助场景的 **Code-First 混合编排 Agent** 参考实现。项目聚焦生产级 Agent 系统在**状态一致性、并发安全、证据防漂移、权限信任边界与可评测性**上的核心工程挑战，采用完全脱敏的合成数据与可插拔外部系统适配器设计。
 
-> **当前版本**：`v0.2.0` — SQLite (WAL) ACID 状态机 + Code-First 混合编排器 + 受控服务端/MCP 信任边界 + 可插拔外部系统 Port/Adapter + 脱敏收编 `draftable-tool` 差异比对模块。
+> **当前版本**：`v0.3.0` — SQLite (WAL) ACID 状态机 + Code-First 混合编排器 + 受控服务端/MCP 信任边界 + 外部系统 Port/Adapter + `draftable-tool` 差异比对 + 长合同条款级分块与 Token 门控 + 多合同独立上下文/任务级 Checkpoint + 主附跨文档核对 + 扫描件 OCR 降级接口。
 
 ---
 
@@ -23,7 +23,7 @@
 
 - [x] **v0.1**：仓库工程骨架 + 架构设计文档（ADR）+ SQLite (WAL) ACID 状态机（正向流转 + `PAUSED`/`CANCELLING`/`CANCELED` 逆向状态 + `epoch` 代次防过期写回 + 文档 SHA-256 级联失效 + 外部幂等键）+ 并发与状态机全套单测
 - [x] **v0.2**：Code-First 混合编排器（代码管确定性流转与并行核验，LLM 只做意图理解/语义条款/摘要）+ 受控服务端/MCP 信任边界（网关强制注入 `actor_id` 防模型伪造）+ 外部系统 Port/Adapter（可插拔 Mock 合同系统/电子签/归档）+ 收编 `draftable-tool` 差异比对模块
-- [ ] **v0.3**：长合同条款级分块（Token 预算门控）+ 多合同独立上下文与任务级 Checkpoint + 主合同与补充协议跨文档核对 + 扫描件可插拔 OCR 降级接口
+- [x] **v0.3**：长合同条款级分块（Token 预算门控）+ 多合同独立上下文与任务级 Checkpoint + 主合同与补充协议跨文档核对 + 扫描件可插拔 OCR 降级接口
 - [ ] **v0.4**：20–30 案脱敏合成 Golden Set + 自动化 Eval 评测脚本（漏报率、误报率、护栏拦截率、并发一致性、纯 Agent vs Code-First 耗时与成本对比）
 
 ---

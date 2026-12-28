@@ -21,6 +21,15 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
+from contract_agent.chunking import (
+    ClauseChunker,
+    CrossDocumentChecker,
+    DocumentTextExtractor,
+    IsolatedDocumentContext,
+    OCRProviderPort,
+    TaskCheckpointStore,
+    TokenBudgetGate,
+)
 from contract_agent.domain import (
     CaseMutationResult,
     CaseState,
@@ -64,6 +73,11 @@ class CodeFirstOrchestrator:
         archive_port: ArchivePort,
         document_store_dir: str | Path,
         max_workers: int = 4,
+        ocr_provider: OCRProviderPort | None = None,
+        checkpoint_store: TaskCheckpointStore | None = None,
+        clause_chunker: ClauseChunker | None = None,
+        token_budget_gate: TokenBudgetGate | None = None,
+        cross_doc_checker: CrossDocumentChecker | None = None,
     ) -> None:
         self.sm = state_machine
         self.diff_engine = diff_engine
@@ -74,6 +88,14 @@ class CodeFirstOrchestrator:
         self.document_store_dir = Path(document_store_dir).resolve()
         self.document_store_dir.mkdir(parents=True, exist_ok=True)
         self.max_workers = max_workers
+        self.ocr_provider = ocr_provider
+        self.text_extractor = DocumentTextExtractor(ocr_provider=ocr_provider)
+        self.checkpoint_store = checkpoint_store or TaskCheckpointStore(
+            state_machine.db
+        )
+        self.clause_chunker = clause_chunker or ClauseChunker()
+        self.token_budget_gate = token_budget_gate or TokenBudgetGate()
+        self.cross_doc_checker = cross_doc_checker or CrossDocumentChecker()
 
     # ------------------------------------------------------------------
     # Document Staging & Registration
@@ -191,9 +213,16 @@ class CodeFirstOrchestrator:
             )
 
         has_diff_pair = baseline_role in active_docs and main_role in active_docs
+        supplement_roles = sorted(
+            role for role in active_docs if role not in {baseline_role, main_role}
+        )
+        has_cross_doc = main_role in active_docs and bool(supplement_roles)
+
         required_types: list[str] = []
         if has_diff_pair:
             required_types.append("diff_compare")
+        if has_cross_doc:
+            required_types.append("cross_doc_check")
         required_types.extend(["deterministic_rules", "llm_semantic_review"])
 
         # 2. Enter VERIFYING or resume partial work inside VERIFYING (reusing valid subtasks)
@@ -245,17 +274,120 @@ class CodeFirstOrchestrator:
 
         verifying_epoch = case.epoch
 
-        # Locate staged main contract text for deterministic rules & semantic review
-        main_doc = active_docs.get(main_role) or next(iter(active_docs.values()))
-        main_path = self._resolve_staged_path(case_id, main_doc.doc_role, main_doc.sha256)
-        contract_text = (
-            main_path.read_text(encoding="utf-8", errors="replace")
-            if main_path is not None and main_path.exists()
-            else ""
-        )
+        # Extract isolated text contexts for every active document (with OCR fallback).
+        doc_contexts: dict[str, IsolatedDocumentContext] = {}
+        ocr_reports: dict[str, dict[str, Any]] = {}
+        ocr_rule_findings: list[RuleCheckFinding] = []
+        for role, doc_rec in sorted(active_docs.items()):
+            staged = self._resolve_staged_path(case_id, doc_rec.doc_role, doc_rec.sha256)
+            raw_bytes = staged.read_bytes() if staged is not None and staged.exists() else b""
+            report = self.text_extractor.extract(
+                filename=doc_rec.filename, raw_bytes=raw_bytes
+            )
+            ocr_reports[role] = report.to_dict()
+            doc_contexts[role] = IsolatedDocumentContext(
+                case_id=case_id,
+                doc_role=role,
+                filename=doc_rec.filename,
+                doc_sha256=doc_rec.sha256,
+                extracted_text=report.text,
+                used_ocr=report.used_ocr,
+                ocr_confidence=report.ocr_confidence,
+                warnings=report.warnings,
+            )
+            if report.status == "OCR_REQUIRED_UNRESOLVED":
+                ocr_rule_findings.append(
+                    RuleCheckFinding(
+                        rule_id=f"RULE_OCR_UNRESOLVED:{role}",
+                        severity="high",
+                        message=(
+                            f"Scanned/unreadable document '{doc_rec.filename}' ({role}) "
+                            "could not be extracted via OCR; manual visual review required."
+                        ),
+                        evidence="; ".join(report.warnings)[:200],
+                    )
+                )
+            elif report.status == "OCR_LOW_CONFIDENCE":
+                ocr_rule_findings.append(
+                    RuleCheckFinding(
+                        rule_id=f"RULE_OCR_LOW_CONFIDENCE:{role}",
+                        severity="medium",
+                        message=(
+                            f"OCR confidence ({report.ocr_confidence}) for '{doc_rec.filename}' ({role}) "
+                            f"is below threshold (pages={list(report.low_confidence_pages)})."
+                        ),
+                        evidence="; ".join(report.warnings)[:200],
+                    )
+                )
 
-        # 3. Stage A (Parallel): Diff comparison + Deterministic rule checks
+        # Clause-level chunking + TokenBudgetGate + Task-level Checkpoint scan per isolated doc.
+        chunk_plans: dict[str, dict[str, Any]] = {}
+        checkpoints_reused = 0
+        chunk_rule_findings: list[RuleCheckFinding] = []
+        review_roles = [r for r in sorted(doc_contexts) if r != baseline_role] or sorted(
+            doc_contexts
+        )
+        for role in review_roles:
+            ctx = doc_contexts[role]
+            chunks = self.clause_chunker.chunk_document(
+                doc_role=role, text=ctx.extracted_text
+            )
+            plan = self.token_budget_gate.plan(doc_role=role, chunks=chunks)
+            chunk_plans[role] = plan.to_dict()
+
+            if plan.budget_degraded:
+                chunk_rule_findings.append(
+                    RuleCheckFinding(
+                        rule_id=f"RULE_TOKEN_BUDGET_DEGRADED:{role}",
+                        severity="medium",
+                        message=(
+                            f"Long contract '{ctx.filename}' ({plan.total_estimated_tokens} tokens) "
+                            f"exceeded Token budget ({self.token_budget_gate.max_total_tokens}); "
+                            f"prioritized {len(plan.selected_batches)} high-risk batches and deferred "
+                            f"{len(plan.deferred_chunks)} low-priority clauses."
+                        ),
+                        evidence=", ".join(c.chunk_id for c in plan.deferred_chunks[:8]),
+                    )
+                )
+
+            existing_ckpts = self.checkpoint_store.load_checkpoints(
+                case_id=case_id,
+                doc_role=role,
+                doc_sha256=ctx.doc_sha256,
+                stage="chunk_rule_scan",
+            )
+            for batch in plan.selected_batches:
+                for chunk in batch.chunks:
+                    if chunk.chunk_id in existing_ckpts:
+                        checkpoints_reused += 1
+                        saved = existing_ckpts[chunk.chunk_id].output
+                        for item in saved.get("findings", []):
+                            chunk_rule_findings.append(RuleCheckFinding(**item))
+                    else:
+                        found_in_chunk = run_deterministic_rule_checks(
+                            contract_text=chunk.text,
+                            metadata=case.metadata if role == main_role else None,
+                        )
+                        self.checkpoint_store.save_checkpoint(
+                            case_id=case_id,
+                            doc_role=role,
+                            doc_sha256=ctx.doc_sha256,
+                            chunk_id=chunk.chunk_id,
+                            stage="chunk_rule_scan",
+                            epoch=verifying_epoch,
+                            output={
+                                "heading": chunk.heading,
+                                "findings": [f.to_dict() for f in found_in_chunk],
+                            },
+                        )
+                        chunk_rule_findings.extend(found_in_chunk)
+
+        main_ctx = doc_contexts.get(main_role) or next(iter(doc_contexts.values()))
+        contract_text = main_ctx.extracted_text
+
+        # 3. Stage A (Parallel): Diff comparison + Cross-document check + Deterministic rule checks
         diff_result: DiffComparisonResult | None = None
+        cross_doc_result: dict[str, Any] | None = None
         rule_findings: tuple[RuleCheckFinding, ...] = ()
 
         def _exec_diff() -> DiffComparisonResult:
@@ -289,6 +421,29 @@ class CodeFirstOrchestrator:
             )
             return res
 
+        def _exec_cross_doc() -> dict[str, Any]:
+            sid = active_subtasks_by_type["cross_doc_check"]
+            self.sm.start_subtask(
+                case_id=case_id,
+                subtask_id=sid,
+                expected_epoch=verifying_epoch,
+                actor_id="worker_cross_doc",
+            )
+            audit = self.cross_doc_checker.compare_main_and_supplements(
+                main_context=doc_contexts[main_role],
+                supplement_contexts=tuple(doc_contexts[r] for r in supplement_roles),
+            )
+            payload = audit.to_dict()
+            self.sm.submit_subtask_result(
+                case_id=case_id,
+                subtask_id=sid,
+                expected_epoch=verifying_epoch,
+                status=SubTaskStatus.COMPLETED,
+                result=payload,
+                actor_id="worker_cross_doc",
+            )
+            return payload
+
         def _exec_rules(warnings: tuple[str, ...] = ()) -> tuple[RuleCheckFinding, ...]:
             sid = active_subtasks_by_type["deterministic_rules"]
             self.sm.start_subtask(
@@ -297,11 +452,16 @@ class CodeFirstOrchestrator:
                 expected_epoch=verifying_epoch,
                 actor_id="worker_rules",
             )
-            found = run_deterministic_rule_checks(
+            base_found = run_deterministic_rule_checks(
                 contract_text=contract_text,
                 diff_warnings=warnings,
                 metadata=case.metadata,
             )
+            # Deduplicate combined document + chunk + OCR rule findings cleanly.
+            deduped: dict[tuple[str, str], RuleCheckFinding] = {}
+            for item in (*base_found, *chunk_rule_findings, *ocr_rule_findings):
+                deduped[(item.rule_id, item.message)] = item
+            found = tuple(deduped.values())
             self.sm.submit_subtask_result(
                 case_id=case_id,
                 subtask_id=sid,
@@ -316,6 +476,11 @@ class CodeFirstOrchestrator:
             diff_future = (
                 pool.submit(_exec_diff)
                 if "diff_compare" in active_subtasks_by_type
+                else None
+            )
+            cross_doc_future = (
+                pool.submit(_exec_cross_doc)
+                if "cross_doc_check" in active_subtasks_by_type
                 else None
             )
             rules_future = (
@@ -340,6 +505,11 @@ class CodeFirstOrchestrator:
                     business_verdict=raw.get("business_verdict", "not_evaluated"),
                 )
 
+            if cross_doc_future is not None:
+                cross_doc_result = cross_doc_future.result()
+            elif "cross_doc_check" in cached_results:
+                cross_doc_result = dict(cached_results["cross_doc_check"])
+
             if rules_future is not None:
                 rule_findings = rules_future.result()
             elif "deterministic_rules" in cached_results:
@@ -347,6 +517,18 @@ class CodeFirstOrchestrator:
                     RuleCheckFinding(**item)
                     for item in cached_results["deterministic_rules"].get("findings", [])
                 )
+
+        if cross_doc_result and cross_doc_result.get("conflicts"):
+            cross_findings = [
+                RuleCheckFinding(
+                    rule_id=c["conflict_id"],
+                    severity=c["severity"],
+                    message=c["summary"],
+                    evidence=f"{c['main_evidence']} vs {c['supplement_evidence']}",
+                )
+                for c in cross_doc_result["conflicts"]
+            ]
+            rule_findings = tuple([*rule_findings, *cross_findings])
 
         # 4. Stage B (Bounded LLM Semantic Clause Review): receives structured hunks + rule signals
         if "llm_semantic_review" in active_subtasks_by_type:
@@ -431,6 +613,10 @@ class CodeFirstOrchestrator:
             llm_calls=llm_calls,
             total_tokens=total_tokens,
             reused_subtasks=tuple(reused_types),
+            chunk_plans=chunk_plans,
+            checkpoints_reused=checkpoints_reused,
+            cross_doc_result=cross_doc_result,
+            ocr_reports=ocr_reports,
         )
 
     # ------------------------------------------------------------------
