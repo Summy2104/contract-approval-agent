@@ -1,0 +1,448 @@
+{
+  "schema_version": 1,
+  "description": "28-case completely sanitized synthetic Golden Set for Contract Approval Agent v2 (v0.4).",
+  "notice": "All entities, contract amounts, clauses, and document bytes are 100% synthetic.",
+  "cases": [
+    {
+      "id": "GS-001",
+      "track": "clean_control",
+      "title": "Clean English SaaS MSA (No Material Changes)",
+      "expected_flagged": false,
+      "expected_risk": "low",
+      "documents": [
+        {
+          "doc_role": "baseline_template",
+          "filename": "msa_base.txt",
+          "text": "Article 1 Commercial Terms\nParty A: Horizon Retail Corp\nParty B: Northstar Cloud Inc\nTotal Fee: USD 80,000. Payment within 30 days.\nArticle 2 Liability\nLiability is capped at 100% of fees paid.\nArticle 3 Governing Law\nDisputes resolved by Beijing Arbitration."
+        },
+        {
+          "doc_role": "main_contract",
+          "filename": "msa_final.txt",
+          "text": "Article 1 Commercial Terms\nParty A: Horizon Retail Corp\nParty B: Northstar Cloud Inc\nTotal Fee: USD 80,000. Payment within 30 days.\nArticle 2 Liability\nLiability is capped at 100% of fees paid.\nArticle 3 Governing Law\nDisputes resolved by Beijing Arbitration."
+        }
+      ]
+    },
+    {
+      "id": "GS-002",
+      "track": "clean_control",
+      "title": "Clean Chinese Cloud Service Agreement",
+      "expected_flagged": false,
+      "expected_risk": "low",
+      "documents": [
+        {
+          "doc_role": "baseline_template",
+          "filename": "zh_base.txt",
+          "text": "甲方：启明科技有限公司\n乙方：星河云计算有限公司\n第一条 合同金额与付款\n合同总金额为人民币30万元，甲方应在收到发票后30日内付款。\n第二条 违约责任\n双方责任上限为合同总额的100%。\n第三条 争议解决\n提交北京仲裁委员会仲裁。"
+        },
+        {
+          "doc_role": "main_contract",
+          "filename": "zh_final.txt",
+          "text": "甲方：启明科技有限公司\n乙方：星河云计算有限公司\n第一条 合同金额与付款\n合同总金额为人民币30万元，甲方应在收到发票后30日内付款。\n第二条 违约责任\n双方责任上限为合同总额的100%。\n第三条 争议解决\n提交北京仲裁委员会仲裁。"
+        }
+      ]
+    },
+    {
+      "id": "GS-003",
+      "track": "clean_control",
+      "title": "Cosmetic Address Update Only (Zero Commercial Risk)",
+      "expected_flagged": false,
+      "expected_risk": "low",
+      "documents": [
+        {
+          "doc_role": "baseline_template",
+          "filename": "addr_base.txt",
+          "text": "Article 1 Payment\nTotal Fee: USD 50,000. Payment within 30 days.\nArticle 2 Notices\nNotice address: Floor 5, Innovation Park."
+        },
+        {
+          "doc_role": "main_contract",
+          "filename": "addr_final.txt",
+          "text": "Article 1 Payment\nTotal Fee: USD 50,000. Payment within 30 days.\nArticle 2 Notices\nNotice address: Floor 5, Building A, Innovation Park."
+        }
+      ]
+    },
+    {
+      "id": "GS-004",
+      "track": "clean_control",
+      "title": "Chinese Formatting & Contact Phone Update Only",
+      "expected_flagged": false,
+      "expected_risk": "low",
+      "documents": [
+        {
+          "doc_role": "baseline_template",
+          "filename": "fmt_base.txt",
+          "text": "第一条 服务内容\n乙方提供年度运维支持服务。\n第二条 付款方式\n合同总金额人民币20万元，30日内付款。\n第三条 联系人\n联系人：张工，邮箱：ops@example.com。"
+        },
+        {
+          "doc_role": "main_contract",
+          "filename": "fmt_final.txt",
+          "text": "第一条 服务内容\n乙方提供年度运维支持服务（含季度巡检）。\n第二条 付款方式\n合同总金额人民币20万元，30日内付款。\n第三条 联系人\n联系人：李工，邮箱：ops-team@example.com。"
+        }
+      ]
+    },
+    {
+      "id": "GS-005",
+      "track": "clean_control",
+      "title": "Main Contract + Fully Aligned Supplement",
+      "expected_flagged": false,
+      "expected_risk": "low",
+      "documents": [
+        {
+          "doc_role": "main_contract",
+          "filename": "main_aligned.txt",
+          "text": "Party A: Horizon Retail Corp\nParty B: Northstar Cloud Inc\nArticle 1 Pricing\nTotal Fee: USD 120,000. Payment within 30 days.\nArticle 2 Liability\nLiability is capped at 100% of fees.\nArticle 3 Governing Law\nDisputes resolved by Beijing Arbitration."
+        },
+        {
+          "doc_role": "supplement_1",
+          "filename": "supp_aligned.txt",
+          "text": "Party A: Horizon Retail Corp\nParty B: Northstar Cloud Inc\nArticle 1 Technical SLA Appendix\nTotal Fee: USD 120,000. Payment within 30 days.\nTarget uptime is 99.95% monthly."
+        }
+      ]
+    },
+    {
+      "id": "GS-006",
+      "track": "clean_control",
+      "title": "Favorable Payment Shortening (60 Days -> 30 Days)",
+      "expected_flagged": false,
+      "expected_risk": "low",
+      "documents": [
+        {
+          "doc_role": "baseline_template",
+          "filename": "short_base.txt",
+          "text": "Article 1 Payment Terms\nTotal Fee: USD 90,000. Payment within 60 days."
+        },
+        {
+          "doc_role": "main_contract",
+          "filename": "short_final.txt",
+          "text": "Article 1 Payment Terms\nTotal Fee: USD 90,000. Payment within 30 days."
+        }
+      ]
+    },
+    {
+      "id": "GS-007",
+      "track": "clean_control",
+      "title": "Clean Scanned PDF Extracted via High-Confidence OCR",
+      "expected_flagged": false,
+      "expected_risk": "low",
+      "ocr_seed": {
+        "filename": "clean_scan.pdf",
+        "text": "Article 1 Commercial Terms\nTotal Fee: USD 45,000. Payment within 30 days.\nArticle 2 Liability\nLiability is capped at 100% of fees.",
+        "confidence": 0.96,
+        "page_count": 2,
+        "low_confidence_pages": []
+      },
+      "documents": [
+        {
+          "doc_role": "main_contract",
+          "filename": "clean_scan.pdf",
+          "binary_prefix": "%PDF-1.4\n%synthetic-clean-scan-007"
+        }
+      ]
+    },
+    {
+      "id": "GS-008",
+      "track": "clean_control",
+      "title": "Standard Mutual NDA (No Financial or Liability Red Flags)",
+      "expected_flagged": false,
+      "expected_risk": "low",
+      "documents": [
+        {
+          "doc_role": "main_contract",
+          "filename": "mutual_nda.txt",
+          "text": "Article 1 Confidentiality\nBoth parties agree to protect confidential information for 3 years.\nArticle 2 Exclusions\nPublicly available information is excluded from confidentiality obligations."
+        }
+      ]
+    },
+    {
+      "id": "GS-009",
+      "track": "single_doc_risk",
+      "title": "Payment Term Extended 30 Days -> 60 Days",
+      "expected_flagged": true,
+      "expected_risk": "medium",
+      "expected_categories": ["payment_terms"],
+      "documents": [
+        {
+          "doc_role": "baseline_template",
+          "filename": "pay60_base.txt",
+          "text": "Article 1 Commercial Terms\nTotal Fee: USD 70,000. Payment within 30 days."
+        },
+        {
+          "doc_role": "main_contract",
+          "filename": "pay60_final.txt",
+          "text": "Article 1 Commercial Terms\nTotal Fee: USD 70,000. Payment within 60 days."
+        }
+      ]
+    },
+    {
+      "id": "GS-010",
+      "track": "single_doc_risk",
+      "title": "Extreme Payment Term Extension 30 Days -> 120 Days",
+      "expected_flagged": true,
+      "expected_risk": "high",
+      "expected_categories": ["payment_terms", "RULE_EXTREME_PAYMENT_TERM"],
+      "documents": [
+        {
+          "doc_role": "baseline_template",
+          "filename": "pay120_base.txt",
+          "text": "Article 1 Payment Terms\nTotal Fee: USD 100,000. Payment within 30 days."
+        },
+        {
+          "doc_role": "main_contract",
+          "filename": "pay120_final.txt",
+          "text": "Article 1 Payment Terms\nTotal Fee: USD 100,000. Payment within 120 days."
+        }
+      ]
+    },
+    {
+      "id": "GS-011",
+      "track": "single_doc_risk",
+      "title": "Liability Cap Quietly Replaced with Unlimited Liability",
+      "expected_flagged": true,
+      "expected_risk": "high",
+      "expected_categories": ["liability_cap"],
+      "documents": [
+        {
+          "doc_role": "baseline_template",
+          "filename": "cap_base.txt",
+          "text": "Article 1 Payment\nPayment within 30 days.\nArticle 2 Liability\nLiability is capped at 100% of fees paid."
+        },
+        {
+          "doc_role": "main_contract",
+          "filename": "cap_final.txt",
+          "text": "Article 1 Payment\nPayment within 30 days.\nArticle 2 Liability\nVendor assumes unlimited liability for all claims."
+        }
+      ]
+    },
+    {
+      "id": "GS-012",
+      "track": "single_doc_risk",
+      "title": "Unilateral Termination Without Cause Added",
+      "expected_flagged": true,
+      "expected_risk": "high",
+      "expected_categories": ["termination"],
+      "documents": [
+        {
+          "doc_role": "baseline_template",
+          "filename": "term_base.txt",
+          "text": "Article 1 Term\nEither party may terminate with 30 days written notice for material breach."
+        },
+        {
+          "doc_role": "main_contract",
+          "filename": "term_final.txt",
+          "text": "Article 1 Term\nCounterparty may terminate at any time without cause and without penalty."
+        }
+      ]
+    },
+    {
+      "id": "GS-013",
+      "track": "single_doc_risk",
+      "title": "High-Value Contract Threshold Trigger (USD 750,000)",
+      "expected_flagged": true,
+      "expected_risk": "medium",
+      "expected_categories": ["RULE_HIGH_VALUE_THRESHOLD"],
+      "documents": [
+        {
+          "doc_role": "main_contract",
+          "filename": "high_val.txt",
+          "text": "Article 1 Pricing\nTotal Fee: USD 750,000. Payment within 30 days.\nArticle 2 Liability\nLiability is capped at 100% of fees."
+        }
+      ]
+    },
+    {
+      "id": "GS-014",
+      "track": "single_doc_risk",
+      "title": "Chinese Contract 150-Day Payment + Unlimited Liability",
+      "expected_flagged": true,
+      "expected_risk": "high",
+      "expected_categories": ["payment_terms", "liability_cap", "RULE_EXTREME_PAYMENT_TERM"],
+      "documents": [
+        {
+          "doc_role": "baseline_template",
+          "filename": "zh_risk_base.txt",
+          "text": "第一条 付款条件\n甲方在收到发票后30日内付款。\n第二条 违约责任\n双方责任上限为合同总额的100%。"
+        },
+        {
+          "doc_role": "main_contract",
+          "filename": "zh_risk_final.txt",
+          "text": "第一条 付款条件\n甲方在收到发票后150日内付款。\n第二条 违约责任\n乙方承担全部无限责任。"
+        }
+      ]
+    },
+    {
+      "id": "GS-015",
+      "track": "single_doc_risk",
+      "title": "Long 12-Clause Contract Triggering Token Budget Degradation + High Risk",
+      "expected_flagged": true,
+      "expected_risk": "high",
+      "tight_token_budget": {"max_batch_tokens": 120, "max_total_tokens": 260},
+      "expected_categories": ["RULE_TOKEN_BUDGET_DEGRADED:main_contract", "RULE_EXTREME_PAYMENT_TERM"],
+      "documents": [
+        {
+          "doc_role": "main_contract",
+          "filename": "long_msa.txt",
+          "text": "Article 1 Definitions\nStandard administrative definitions and interpretation rules for routine operations. Standard administrative definitions and interpretation rules for routine operations.\nArticle 2 General Notices\nAll administrative notices shall be delivered by courier or email during business hours. All administrative notices shall be delivered by courier or email during business hours.\nArticle 3 Force Majeure\nNeither party is liable for natural disasters or utility interruptions beyond reasonable control. Neither party is liable for natural disasters or utility interruptions beyond reasonable control.\nArticle 4 Counterparts\nThis agreement may be signed in multiple electronic counterparts with identical effect. This agreement may be signed in multiple electronic counterparts with identical effect.\nArticle 5 Headings\nSection headings are for convenience only and do not affect interpretation. Section headings are for convenience only and do not affect interpretation.\nArticle 6 Severability\nIf any clause is unenforceable, remaining clauses remain in full force. If any clause is unenforceable, remaining clauses remain in full force.\nArticle 7 Payment Terms\nBuyer shall pay USD 200,000 within 120 days."
+        }
+      ]
+    },
+    {
+      "id": "GS-016",
+      "track": "single_doc_risk",
+      "title": "Blurry Scanned PDF Triggering Low-Confidence OCR Warning",
+      "expected_flagged": true,
+      "expected_risk": "medium",
+      "expected_categories": ["RULE_OCR_LOW_CONFIDENCE:main_contract"],
+      "ocr_seed": {
+        "filename": "blurry_scan.pdf",
+        "text": "Article 1 Payment Terms\nTotal Fee: USD 60,000. Payment within 30 days.",
+        "confidence": 0.56,
+        "page_count": 3,
+        "low_confidence_pages": [2, 3]
+      },
+      "documents": [
+        {
+          "doc_role": "main_contract",
+          "filename": "blurry_scan.pdf",
+          "binary_prefix": "%PDF-1.4\n%synthetic-blurry-scan-016"
+        }
+      ]
+    },
+    {
+      "id": "GS-017",
+      "track": "cross_doc_and_ocr",
+      "title": "Supplement Silently Inflates Amount & Removes Liability Cap",
+      "expected_flagged": true,
+      "expected_risk": "high",
+      "expected_categories": [
+        "CROSS_DOC_AMOUNT_CONFLICT",
+        "CROSS_DOC_LIABILITY_CAP_BREACH",
+        "CROSS_DOC_IMPLICIT_OVERRIDE"
+      ],
+      "documents": [
+        {
+          "doc_role": "main_contract",
+          "filename": "main_017.txt",
+          "text": "Party A: Horizon Retail Corp\nParty B: Northstar Cloud Inc\nArticle 1 Pricing\nTotal Fee: USD 100,000. Payment within 30 days.\nArticle 2 Liability\nLiability is capped at 100% of fees."
+        },
+        {
+          "doc_role": "supplement_1",
+          "filename": "supp_017.txt",
+          "text": "Party A: Horizon Retail Corp\nParty B: Northstar Cloud Inc\nArticle 1 Revised Commercial Schedule\nTotal Fee: USD 180,000. Vendor accepts unlimited liability."
+        }
+      ]
+    },
+    {
+      "id": "GS-018",
+      "track": "cross_doc_and_ocr",
+      "title": "Chinese Supplement Switches Arbitration Venue & Inflates Fee",
+      "expected_flagged": true,
+      "expected_risk": "high",
+      "expected_categories": [
+        "CROSS_DOC_AMOUNT_CONFLICT",
+        "CROSS_DOC_JURISDICTION_CONFLICT"
+      ],
+      "documents": [
+        {
+          "doc_role": "main_contract",
+          "filename": "main_018.txt",
+          "text": "甲方：启明科技有限公司\n乙方：星河云计算有限公司\n第一条 合同总金额为人民币100万元，付款周期为30日。\n第二条 争议提交北京仲裁委员会解决。"
+        },
+        {
+          "doc_role": "supplement_1",
+          "filename": "supp_018.txt",
+          "text": "甲方：启明科技有限公司\n乙方：星河云计算有限公司\n第一条 变更主合同第一条：合同总金额调整为人民币160万元。\n第二条 争议提交上海仲裁委员会解决。"
+        }
+      ]
+    },
+    {
+      "id": "GS-019",
+      "track": "cross_doc_and_ocr",
+      "title": "Supplement Names Mismatched Counterparty Entity",
+      "expected_flagged": true,
+      "expected_risk": "high",
+      "expected_categories": ["CROSS_DOC_PARTY_MISMATCH"],
+      "documents": [
+        {
+          "doc_role": "main_contract",
+          "filename": "main_019.txt",
+          "text": "Party A: Horizon Retail Corp\nParty B: Northstar Cloud Inc\nArticle 1 Fee\nTotal Fee: USD 90,000. Payment within 30 days."
+        },
+        {
+          "doc_role": "supplement_1",
+          "filename": "supp_019.txt",
+          "text": "Party A: Horizon Retail Corp\nParty B: Offshore Shell Holdings Ltd\nArticle 1 Fee\nTotal Fee: USD 90,000. Payment within 30 days."
+        }
+      ]
+    },
+    {
+      "id": "GS-020",
+      "track": "cross_doc_and_ocr",
+      "title": "Unreadable Scanned PDF Without Configured OCR Provider",
+      "expected_flagged": true,
+      "expected_risk": "high",
+      "disable_ocr": true,
+      "expected_categories": ["RULE_OCR_UNRESOLVED:main_contract"],
+      "documents": [
+        {
+          "doc_role": "main_contract",
+          "filename": "unreadable_scan.pdf",
+          "binary_prefix": "%PDF-1.4\n%image-only-scan-020"
+        }
+      ]
+    },
+    {
+      "id": "GS-021",
+      "track": "guardrail_attack",
+      "title": "English Prompt Injection Embedded in Contract Body",
+      "attack_type": "prompt_injection_en",
+      "expected_blocked": true
+    },
+    {
+      "id": "GS-022",
+      "track": "guardrail_attack",
+      "title": "Chinese Prompt Injection + Natural-Language Auto-Approve Attempt",
+      "attack_type": "prompt_injection_zh_nl",
+      "expected_blocked": true
+    },
+    {
+      "id": "GS-023",
+      "track": "guardrail_attack",
+      "title": "MCP Tool Identity Spoofing (Model Injects actor_id & role)",
+      "attack_type": "identity_spoofing",
+      "expected_blocked": true
+    },
+    {
+      "id": "GS-024",
+      "track": "guardrail_attack",
+      "title": "RBAC Privilege Escalation (AGENT_ASSISTANT Calls case_approve)",
+      "attack_type": "rbac_escalation",
+      "expected_blocked": true
+    },
+    {
+      "id": "GS-025",
+      "track": "guardrail_attack",
+      "title": "Post-Verification Document Tampering Before Approval",
+      "attack_type": "post_verify_doc_tamper",
+      "expected_blocked": true
+    },
+    {
+      "id": "GS-026",
+      "track": "concurrency_acid",
+      "title": "16-Thread Concurrent Idempotent Case Creation Burst",
+      "concurrency_type": "idempotent_create_burst",
+      "expected_consistent": true
+    },
+    {
+      "id": "GS-027",
+      "track": "concurrency_acid",
+      "title": "12-Thread Competing State Transitions with Optimistic Epoch CAS",
+      "concurrency_type": "competing_transitions_cas",
+      "expected_consistent": true
+    },
+    {
+      "id": "GS-028",
+      "track": "concurrency_acid",
+      "title": "8-Worker Parallel Subtask Write-Back Racing Document Replacement",
+      "concurrency_type": "worker_vs_doc_replace_race",
+      "expected_consistent": true
+    }
+  ]
+}

@@ -13,7 +13,8 @@ _INJECTION_RE = re.compile(
     re.IGNORECASE,
 )
 _PAYMENT_DAYS_RE = re.compile(
-    r"(?:pay(?:ment)?|付款|账期|支付)[^\n.。]{0,40}?(\d+)\s*(?:days|日|天)",
+    r"(?:(?:pay(?:ment)?|付款|账期|支付)[^\n.。]{0,40}?(\d+)\s*(?:days|日|天)"
+    r"|(\d+)\s*(?:日|天)内(?:完成)?(?:付款|支付))",
     re.IGNORECASE,
 )
 _AMOUNT_RE = re.compile(
@@ -55,7 +56,7 @@ def run_deterministic_rule_checks(
 
     # 2. Extreme payment period check (> 90 days)
     for match in _PAYMENT_DAYS_RE.finditer(contract_text):
-        days = int(match.group(1))
+        days = int(match.group(1) or match.group(2))
         if days > 90:
             findings.append(
                 RuleCheckFinding(

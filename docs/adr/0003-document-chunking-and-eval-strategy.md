@@ -1,6 +1,6 @@
 # ADR-003: 长合同条款级分块、多文档核对、OCR 降级与 Eval 评测体系
 
-- **状态**：Partially Accepted (v0.3 Implemented; v0.4 Eval Planned)
+- **状态**：Accepted (v0.3 & v0.4 Implemented)
 - **日期**：2026-12-28
 - **关联模块**：`src/contract_agent/chunking/`, `evals/`
 

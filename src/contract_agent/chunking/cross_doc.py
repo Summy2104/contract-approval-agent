@@ -24,7 +24,8 @@ _AMOUNT_STD_RE = re.compile(
     re.IGNORECASE,
 )
 _PAYMENT_DAYS_RE = re.compile(
-    r"(?:pay(?:ment)?|付款|账期|支付)[^\n。.]{0,40}?(\d+)\s*(?:days|日|天)",
+    r"(?:(?:pay(?:ment)?|付款|账期|支付)[^\n。.]{0,40}?(\d+)\s*(?:days|日|天)"
+    r"|(\d+)\s*(?:日|天)内(?:完成)?(?:付款|支付))",
     re.IGNORECASE,
 )
 _UNLIMITED_LIABILITY_RE = re.compile(
@@ -181,7 +182,7 @@ def extract_contract_terms(ctx: IsolatedDocumentContext) -> ExtractedContractTer
             amount_quote = std_m.group(0).strip()
 
     pay_m = _PAYMENT_DAYS_RE.search(text)
-    payment_days = int(pay_m.group(1)) if pay_m else None
+    payment_days = int(pay_m.group(1) or pay_m.group(2)) if pay_m else None
     payment_quote = pay_m.group(0).strip() if pay_m else ""
 
     unlim_m = _UNLIMITED_LIABILITY_RE.search(text)
